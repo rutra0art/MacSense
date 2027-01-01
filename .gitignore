@@ -1,0 +1,16 @@
+/build/
+.build/
+DerivedData/
+.DS_Store
+*.app/
+*.dmg
+*.zip
+*.msupdate
+*.key
+*.p12
+*.pem
+*.mobileprovision
+.env
+.env.*
+*.log
+xcuserdata/

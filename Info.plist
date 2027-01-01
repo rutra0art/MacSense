@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>ru</string>
+	<key>CFBundleDisplayName</key>
+	<string>MacSense</string>
+	<key>CFBundleExecutable</key>
+	<string>MacSense</string>
+	<key>CFBundleIconFile</key>
+	<string>MacSense.icns</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.macsense.desktop</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ru</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>MacSense</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.8.1</string>
+	<key>CFBundleVersion</key>
+	<string>10</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>LSRequiresNativeExecution</key>
+	<true/>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>MacSense обрабатывает звук выбранного приложения в реальном времени для регулировки громкости. Аудио не сохраняется и не передаётся.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Для проверки подключённых устройств Bluetooth по вашей команде.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Для локального просмотра изображения перед звонком. Видео не записывается.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Для проверки хранилища и работы с выбранными файлами по вашей команде.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Для проверки хранилища и работы с выбранными файлами по вашей команде.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Для поиска установщиков, архивов и крупных файлов при проверке Mac или выбранной папки.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Для отображения уровня микрофона перед звонком. Звук не записывается.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>Для просмотра выбранных файлов и работы с подключёнными дисками.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Для распознавания текста или записи выбранной области по вашей команде.</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>com.apple.corespotlightitem</string>
+	</array>
+</dict>
+</plist>
