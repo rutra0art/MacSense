@@ -220,6 +220,7 @@ struct Finding: Identifiable {
     let tidy8 = Tidy8()
     let updates8 = UpdateManager8()
     let releases8 = ReleaseMonitor8()
+    let gaming = GameSession()
     let hardware8 = Hardware8()
     let controls8 = Controls8()
     let media8 = Media8()
@@ -466,7 +467,7 @@ struct Finding: Identifiable {
     func start() {
         guard !hasStarted else { return }
         hasStarted = true
-        if !testing { releases8.start() }
+        if !testing { releases8.start(); gaming.attach(self) }
         tidy8.snapshots = log.diskHistory8 ?? []
         cleanup.afterAudit8 = { [weak self] sample in
             guard let self else { return }
@@ -557,16 +558,24 @@ struct Finding: Identifiable {
                 && $0.occlusionState.contains(.visible)
         }
         if mainVisible != visible { mainVisible = visible }
-        let seconds = Self.cadence(
-            visible: visible, page: page, extra: extra, quick: pilot.quick && log.collect,
-            livePanel: widgetOpen || floating
-                || (visible && (appCard != nil || (page == .workshop && extra == nil && toolTab == .traffic))))
+        if gaming.active && !visible && !widgetOpen && !floating {
+            timer?.invalidate(); timer = nil; interval = 0
+            return
+        }
+        let seconds: TimeInterval =
+            gaming.active
+            ? 30
+            : Self.cadence(
+                visible: visible, page: page, extra: extra, quick: pilot.quick && log.collect,
+                livePanel: widgetOpen || floating
+                    || (visible && (appCard != nil || (page == .workshop && extra == nil && toolTab == .traffic))))
         guard interval != seconds else { return }
         timer?.invalidate()
         interval = seconds
         let tick = Timer(timeInterval: seconds, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
+                if self.gaming.active && !self.mainVisible && !self.widgetOpen && !self.floating { return }
                 self.update(automatic: true)
                 if self.mainVisible && (self.page == .energy || self.page == .pilot)
                     && Date().timeIntervalSince(self.lastBlockers) > 1800
@@ -637,14 +646,17 @@ struct Finding: Identifiable {
         if !automatic { loading = true }
         let now = Date()
         let historyDue = log.collect && now.timeIntervalSince(log.samples.last?.date ?? .distantPast) >= 299
-        let sampling = prefs.has(.recorder) && log.collect
-        let want = full || historyDue || now.timeIntervalSince(lastExtra) > 58
-        let traffic = log.collect && tracker.due(now) && !testing
+        let quiet = gaming.active && automatic && page != .load && page != .energy && appCard == nil
+        let sampling = prefs.has(.recorder) && log.collect && !gaming.active
+        let want = full || (!quiet && (historyDue || now.timeIntervalSince(lastExtra) > 58))
+        let traffic = !gaming.active && log.collect && tracker.due(now) && !testing
         let detailed =
             mainVisible && (appCard != nil || page == .load || page == .energy || page == .pilot || extra == .optimize)
         let readProcesses =
-            !automatic || want || traffic || detailed || (sampling && pilot.quick)
-            || ((sampling || live.battery?.ac == false) && now.timeIntervalSince(lastProcesses) >= 28)
+            !automatic
+            || (!quiet
+                && (want || traffic || detailed || (sampling && pilot.quick)
+                    || ((sampling || live.battery?.ac == false) && now.timeIntervalSince(lastProcesses) >= 28)))
         let accessories =
             !automatic || want || unresolvedWake != nil || (mainVisible && page == .devices)
             || now.timeIntervalSince(lastAccessories) >= 28 || !plus.ruleList.isEmpty
@@ -663,7 +675,7 @@ struct Finding: Identifiable {
                 power.add(
                     live.tasks, date: live.sampled ?? now, battery: live.battery?.ac == false, history: log.collect)
             }
-            if log.collect, let date = live.sampled {
+            if !gaming.active, log.collect, let date = live.sampled {
                 tracker.collect(date, battery: live.battery?.ac == false, meter: power, marks: result.2)
             }
             ticks = result.1
@@ -730,15 +742,17 @@ struct Finding: Identifiable {
             var point = Sample(live)
             if skipInterval { point.discontinuity = true }
             if sampling && readProcesses { pilot.ingest(point, live.tasks) }
-            if prefs.has(.traffic) {
+            if !gaming.active && prefs.has(.traffic) {
                 toolkit.sampleNetwork(
                     refreshRadio: mainVisible && page == .workshop && extra == nil && toolTab == .traffic)
             }
             if !testing { MacSenseApp.instance?.refreshStatus() }
             if graph.count >= 80 { graph = Array(graph.suffix(79)) + [point] } else { graph.append(point) }
             recordIncident(at: now)
-            if !testing { samplePlus(old) }
-            if log.collect && point.date.timeIntervalSince(log.samples.last?.date ?? .distantPast) >= 299 {
+            if !testing && !gaming.active { samplePlus(old) }
+            if !gaming.active && log.collect
+                && point.date.timeIntervalSince(log.samples.last?.date ?? .distantPast) >= 299
+            {
                 skipInterval = false
                 if prefs.has(.growth) || prefs.has(.updates) { point.apps = appReadings(live.tasks) }
                 log.samples.append(point)
@@ -753,7 +767,7 @@ struct Finding: Identifiable {
                 }
                 save()
             }
-            if !full, log.collect, historyDue, tracker.healthDue {
+            if !gaming.active, !full, log.collect, historyDue, tracker.healthDue {
                 capacity = await Task.detached(priority: .utility) { Battery.capacity() }.value
                 tracker.updateHealth(capacity, cycles: live.battery?.cycles, collect: log.collect); save()
             }

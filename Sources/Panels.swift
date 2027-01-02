@@ -46,6 +46,7 @@ struct Overview: View {
     @State var aiState = Assistant.status()
     var body: some View {
         MainStatus(h: h)
+        GamingBar(h: h, game: h.gaming)
         OptimizePanel(h: h, disk: h.cleanup, programs: h.programs, coach: h.connection).bar
         if h.recovery?.canApply == true || !h.recoveryMessage.isEmpty {
             Paper { RecoveryControls(h: h) }

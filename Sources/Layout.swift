@@ -460,6 +460,7 @@ struct MainView: View {
             .onChange(of: h.extra) { h.schedule() }
             .onChange(of: h.toolTab) { h.schedule() }
             .onChange(of: h.appCard?.id) { h.schedule() }
+            .background { GamingPresenter(h: h, game: h.gaming) }
             .sheet(item: $h.appCard) { card in AppCard8(h: h, list: h.programs, url: card.url) }
             .sheet(item: $h.overlay) { item in
                 switch item {

@@ -89,6 +89,7 @@ import SwiftUI
     await verifyControls8(h, localQA, expect)
     await verifyUpdates8(h, localQA, expect)
     await verifyV8(h, localQA, expect)
+    verifyGaming(h, expect)
     h.cleanup.reset()
     h.cleanup.kind = .smart
     let v = app.host!
@@ -325,6 +326,22 @@ import SwiftUI
         try? data?.write(to: base.appendingPathComponent(name + ".png"))
         expect((data?.count ?? 0) > 5000 && v.bounds.width <= width + 1, "snapshot " + name)
     }
+    let fixtureGame = GameSession()
+    let gameExample = GameTarget(path: "/Applications/Example.app", bundle: "org.example.fixture", name: "Example")
+    fixtureGame.rows = [GameRow(target: gameExample, pid: 49001, launch: Date(), reason: nil)]
+    fixtureGame.memory = GameMemory(
+        used: 10.4, wired: 2_900_000_000, compressed: 1_300_000_000, cache: 4_000_000_000, swap: 700_000_000,
+        pressure: 1, apps: [gameExample.path: 620_000_000])
+    await snapshot(GamingSheet(h: h, game: fixtureGame), "gaming", 680, 610)
+    let sampleHelper = PauseIdentity(
+        pid: 49002, seconds: 42, micros: 3, executable: gameExample.path + "/Contents/Frameworks/Renderer")
+    fixtureGame.processes = [
+        BackgroundLine(
+            id: sampleHelper.pid, identity: sampleHelper, path: sampleHelper.executable, name: "Example Renderer",
+            ram: 162000000, cpu: 4.7),
+        BackgroundLine(id: 49003, path: "/usr/libexec/sampleHelper", name: "System Service", ram: 13000000, cpu: 0),
+    ]
+    await snapshot(GamingSheet(h: h, game: fixtureGame, tab: 1), "gaming-helpers", 680, 610)
     await snapshot(ScrollView { ProcessBrowser(h: h).padding(10) }, "processes", 757, 625)
     await snapshot(ScrollView { AppPowerPanel(h: h).padding(10) }, "energy-apps", 757, 608, dark: true)
     await snapshot(PreferencesView(h: h), "welcome", 640, 552)

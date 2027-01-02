@@ -8,6 +8,7 @@ final class MacSenseApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 {
     static var instance: MacSenseApp?
     static func main() {
+        if CommandLine.arguments.dropFirst().first == "--game-rescue" { PauseRescue.run(); return }
         let app = NSApplication.shared
         if !testing, let bundle = Bundle.main.bundleIdentifier,
             let old = NSRunningApplication.runningApplications(withBundleIdentifier: bundle).first(where: {
@@ -25,8 +26,8 @@ final class MacSenseApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             let prompt = NSAlert()
             prompt.messageText = "Другая копия MacSense уже работает"
             prompt.informativeText =
-                "Чтобы открыть версию 0.8.1, нужно завершить предыдущую копию. Журнал и профили останутся на этом Mac."
-            prompt.addButton(withTitle: "Завершить и открыть 0.8.1")
+                "Чтобы открыть версию 0.9.2, нужно завершить предыдущую копию. Журнал и профили останутся на этом Mac."
+            prompt.addButton(withTitle: "Завершить и открыть 0.9.2")
             prompt.addButton(withTitle: "Отмена")
             guard prompt.runModal() == .alertFirstButtonReturn, old.terminate() else { return }
             let deadline = Date().addingTimeInterval(6)
@@ -36,7 +37,7 @@ final class MacSenseApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             guard old.isTerminated else {
                 let info = NSAlert()
                 info.messageText = "Предыдущая копия ещё работает"
-                info.informativeText = "Завершите её через ⌘Q и откройте MacSense 0.8.1 снова."
+                info.informativeText = "Завершите её через ⌘Q и откройте MacSense 0.9.2 снова."
                 info.runModal()
                 return
             }
@@ -180,6 +181,7 @@ final class MacSenseApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         return .terminateNow
     }
     func applicationWillTerminate(_ notification: Notification) {
+        h.gaming.shutdown()
         h.stop()
         if !testing {
             h.save()
@@ -249,6 +251,7 @@ final class MacSenseApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         item.button?.setAccessibilityIdentifier("macsense.status")
         menuNeedsUpdate(quickMenu)
     }
+    @objc func toggleGaming() { h.gaming.toggle(h) }
     @objc func stopBrightness() { h.screens.boost.stop() }
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
@@ -260,6 +263,7 @@ final class MacSenseApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         if let w = h.warnings.first { menu.addItem(withTitle: w.title, action: nil, keyEquivalent: "") }
         menu.addItem(.separator())
+        menu.addItem(withTitle: h.gaming.button, action: #selector(toggleGaming), keyEquivalent: "").target = self
         if h.screens.boost.active {
             menu.addItem(withTitle: "Остановить режим яркости", action: #selector(stopBrightness), keyEquivalent: "")
                 .target = self

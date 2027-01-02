@@ -172,6 +172,7 @@ extension MacSenseApp {
     func refreshStatus() {
         guard let b = status?.button else { return }
         var values = [String]()
+        if h.gaming.active { values.append("Игра") }
         if h.prefs.menuCPU, let cpu = h.live.cpu { values.append("CPU " + num(cpu, 0) + "%") }
         if h.prefs.menuRAM, let ram = h.live.mem { values.append(num(ram) + " ГБ") }
         if h.prefs.menuBattery, let power = h.live.battery { values.append("⚡︎\(power.percent)%") }

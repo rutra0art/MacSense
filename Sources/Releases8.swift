@@ -4,7 +4,7 @@ import Darwin
 
 struct SignedRelease8: Sendable {
     static let publicKey = "XIFxQkCsq0L7R+9zOXVbZFXtP0EZ0oqlns7orcSw+Qc="
-    static let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.8.1"
+    static let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.9.2"
     let version: String
     let archive: Data
     static func components(_ value: String) -> [Int]? {
